@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { once } from "node:events";
 const seen = [];
+const seenAuth = [];
 const mock = http.createServer(async (req, res) => {
   if (req.url === "/edit") {
     res.writeHead(200, { "Content-Type": "text/html", "Cache-Control": "public, max-age=3600" });
@@ -17,6 +18,7 @@ const mock = http.createServer(async (req, res) => {
   let raw = "";
   for await (const chunk of req) raw += chunk;
   seen.push(JSON.parse(raw));
+  seenAuth.push(req.headers.authorization);
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   res.end(
     'event: response.completed\ndata: {"type":"response.completed","response":{"status":"completed","output":[]}}\n\n',
@@ -28,6 +30,8 @@ process.env.OLLAMA_ORIGIN = `http://127.0.0.1:${mock.address().port}`;
 process.env.RENDERER_ORIGIN = process.env.OLLAMA_ORIGIN;
 process.env.EDITOR_ORIGIN = process.env.OLLAMA_ORIGIN;
 process.env.PUBLIC_ORIGIN = "https://mermaid.donkeywork.dev";
+process.env.LLM_API_KEY = "test-key";
+process.env.LLM_MODEL = "gateway-model";
 const { server } = await import("../server/index.mjs");
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
@@ -68,7 +72,8 @@ test("proxy streams Responses while enforcing no server-side conversation state"
   assert.equal(response.headers.get("cache-control"), "no-store, no-transform");
   assert.match(await response.text(), /response.completed/);
   assert.equal(seen[0].store, false);
-  assert.equal(seen[0].model, "gemma4:26b");
+  assert.equal(seen[0].model, "gateway-model");
+  assert.equal(seenAuth[0], "Bearer test-key");
   assert.equal(seen[0].previous_response_id, undefined);
   assert.deepEqual(seen[0].input, input);
 });

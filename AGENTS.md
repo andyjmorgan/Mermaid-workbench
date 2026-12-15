@@ -176,7 +176,7 @@ python3 tests/migration.py
 
 Build the patched editor with its upstream Dockerfile. If working directly in the candidate, also run its relevant checks using the package manager/version declared there. Review upstream lint/type/test failures before release.
 
-Run an isolated local workspace and editor. Set `EDITOR_ORIGIN` to that editor and `RENDERER_ORIGIN` to a reachable self-hosted Mermaid Ink instance. The wrapper defaults to port 3000; `PORT` overrides it. `OLLAMA_ORIGIN` defaults to the Spark at `http://192.168.69.28:11434`. `PUBLIC_ORIGIN` must match the tested workspace URL when enabled.
+Run an isolated local workspace and editor. Set `EDITOR_ORIGIN` to that editor and `RENDERER_ORIGIN` to a reachable self-hosted Mermaid Ink instance. The wrapper defaults to port 3000; `PORT` overrides it. `LLM_ORIGIN` (older name `OLLAMA_ORIGIN`) defaults to the Spark at `http://192.168.69.28:11434`; `LLM_API_KEY` adds a bearer token and `LLM_MODEL` overrides the model. `PUBLIC_ORIGIN` must match the tested workspace URL when enabled.
 
 With Python Playwright and its Chromium/Firefox browsers installed:
 

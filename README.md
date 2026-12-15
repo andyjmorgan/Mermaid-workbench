@@ -34,7 +34,7 @@ npm test
 PORT=31473 EDITOR_ORIGIN=http://127.0.0.1:18473 npm start
 ```
 
-The default Spark endpoint is `http://192.168.69.28:11434`. Override `OLLAMA_ORIGIN` for development. `PUBLIC_ORIGIN=https://mermaid.donkeywork.dev` enables the production same-origin request check. The browser always calls `/api/responses` on the workspace origin.
+The default Spark endpoint is `http://192.168.69.28:11434`. Override `LLM_ORIGIN` (any OpenAI-compatible Responses endpoint; `OLLAMA_ORIGIN` is the older name) for development or to use a gateway. `LLM_API_KEY` is sent as a bearer token when set, and `LLM_MODEL` replaces the model name `gemma4:26b`. `PUBLIC_ORIGIN=https://mermaid.donkeywork.dev` enables the production same-origin request check. The browser always calls `/api/responses` on the workspace origin.
 
 For Vite development, use `PORT=3100` for the Node process and `npm run dev` in another terminal.
 
