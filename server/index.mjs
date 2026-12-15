@@ -6,7 +6,15 @@ import { once } from "node:events";
 import { requestForModel } from "../shared/agent.mjs";
 const root = resolve(fileURLToPath(new URL("../dist", import.meta.url)));
 const editorOrigin = process.env.EDITOR_ORIGIN || "http://127.0.0.1:8080";
-const ollamaOrigin = process.env.OLLAMA_ORIGIN || "http://192.168.69.28:11434";
+// OpenAI-compatible Responses endpoint (the SlipSpace gateway in production).
+// OLLAMA_ORIGIN is the older name for LLM_ORIGIN and still works.
+const llmOrigin = (
+  process.env.LLM_ORIGIN ||
+  process.env.OLLAMA_ORIGIN ||
+  "http://192.168.69.28:11434"
+).replace(/\/$/, "");
+const llmApiKey = process.env.LLM_API_KEY;
+const llmModel = process.env.LLM_MODEL;
 const publicOrigin = process.env.PUBLIC_ORIGIN;
 const rendererOrigin = process.env.RENDERER_ORIGIN || "http://mermaid-renderer:3000";
 const types = {
@@ -81,12 +89,16 @@ export const server = http.createServer(async (req, res) => {
       let body;
       try {
         body = requestForModel(JSON.parse(Buffer.concat(chunks).toString()));
+        if (llmModel) body.model = llmModel;
       } catch (e) {
         return json(res, 400, { error: { message: e.message } });
       }
-      const upstream = await fetch(`${ollamaOrigin}/v1/responses`, {
+      const upstream = await fetch(`${llmOrigin}/v1/responses`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(llmApiKey ? { Authorization: `Bearer ${llmApiKey}` } : {}),
+        },
         body: JSON.stringify(body),
         signal: controller.signal,
       });
